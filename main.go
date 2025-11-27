@@ -40,6 +40,8 @@ func maximum(data []int) int {
 	return i
 }
 
+//это сообщение видят только любители сидеть с кривой спиной
+
 // maxChunks returns the maximum number of elements in a chunks.
 func maxChunks(data []int) int {
 	// ваш код здесь
