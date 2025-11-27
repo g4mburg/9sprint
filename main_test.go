@@ -4,61 +4,82 @@ import (
 	"testing"
 )
 
-func TestGenerate_SizeZero(t *testing.T) {
-	size := 0
-	result := generateRandomElements(size)
-	if result != nil {
-		t.Errorf("Для размера %d ожидался nil, но получен слайс длины %d", size, len(result))
+func TestGenerateRandomElementsNoName(t *testing.T) {
+	tests := []struct {
+		size        int
+		expectNil   bool
+		expectedLen int
+	}{
+		{0, true, 0},
+		{-10, true, 0},
+		{100, false, 100},
+	}
+
+	for _, tt := range tests {
+		result := generateRandomElements(tt.size)
+
+		if tt.expectNil {
+			if result != nil {
+				t.Errorf("Для размера %d ожидался nil, но получен слайс длины %d", tt.size, len(result))
+			}
+		} else {
+			if result == nil {
+				t.Fatalf("Для размера %d ожидался непустой слайс, но получен nil", tt.size)
+			}
+			if len(result) != tt.expectedLen {
+				t.Errorf("Для размера %d ожидалась длина %d, получена %d", tt.size, tt.expectedLen, len(result))
+			}
+		}
 	}
 }
 
-func TestGenerate_SizeNegative(t *testing.T) {
-	size := -10
-	result := generateRandomElements(size)
-	if result != nil {
-		t.Errorf("Для размера %d ожидался nil, но получен слайс длины %d", size, len(result))
+func TestMaximumNoName(t *testing.T) {
+	tests := []struct {
+		data     []int
+		expected int
+	}{
+		{[]int{}, 0},
+		{[]int{50}, 50},
+		{[]int{10, 5, 22, 99}, 99},
+		{[]int{99, 5, 22, 10}, 99},
+		{[]int{-10, -5, -99}, -5},
+	}
+
+	for _, tt := range tests {
+		result := maximum(tt.data)
+		if result != tt.expected {
+			t.Errorf("Для данных %v ожидалось %d, получено %d", tt.data, tt.expected, result)
+		}
 	}
 }
 
-func TestGenerate_SizePositive(t *testing.T) {
-	size := 100
-	result := generateRandomElements(size)
-
-	if result == nil {
-		t.Fatal("Ожидался непустой слайс, но получен nil")
+func TestMaxChunksNoName(t *testing.T) {
+	tests := []struct {
+		data     []int
+		expected int
+	}{
+		{[]int{}, 0},
+		{[]int{50}, 50},
+		{[]int{10, 5, 22, 1, 0, 99, 33, 44}, 99},
+		{generateRandomElements(10000), 0},
 	}
 
-	if len(result) != size {
-		t.Errorf("Ожидалась длина %d, но получена длина %d", size, len(result))
-	}
-}
+	for _, tt := range tests {
+		expected := tt.expected
+		data := tt.data
 
-func TestMaximum_EmptySlice(t *testing.T) {
-	data := []int{}
-	expected := 0
-	result := maximum(data)
+		if len(data) == 10000 && expected == 0 {
+			expected = maximum(data)
+		}
 
-	if result != expected {
-		t.Errorf("Для пустого слайса ожидалось %d, но получено %d", expected, result)
-	}
-}
+		result := maxChunks(data)
 
-func TestMaximum_SingleElement(t *testing.T) {
-	data := []int{50}
-	expected := 50
-	result := maximum(data)
-
-	if result != expected {
-		t.Errorf("Для слайса %v ожидалось %d, но получено %d", data, expected, result)
-	}
-}
-
-func TestMaximum_MultipleElements(t *testing.T) {
-	data := []int{10, 5, 99, 22, 1, 99, 0}
-	expected := 99
-	result := maximum(data)
-
-	if result != expected {
-		t.Errorf("Для слайса %v ожидалось %d, но получено %d", data, expected, result)
+		if result != expected {
+			displayData := data
+			if len(data) > 10 {
+				displayData = data[:10]
+			}
+			t.Errorf("Для данных %v... (длина %d) ожидалось %d, получено %d", displayData, len(data), expected, result)
+		}
 	}
 }
